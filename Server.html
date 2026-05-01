@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Сервер Churochka & punkovec</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #0a0f1e 0%, #0c1222 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Minecraft', sans-serif;
+            color: #eee;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 1200px;
+            width: 90%;
+            margin: 20px auto;
+            background: rgba(20, 25, 40, 0.75);
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            padding: 20px 25px 35px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        h1, h2 {
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+        h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #fff, #9aaef5);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+            padding-bottom: 20px;
+        }
+        .tag {
+            color: #9aaef5;
+            font-size: 0.9rem;
+        }
+        /* кнопки-вкладки (меню) */
+        .tab-menu {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+        }
+        .tab-btn {
+            background: rgba(10, 15, 30, 0.8);
+            border: 1px solid #2a3a6a;
+            padding: 12px 28px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #ccddf8;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        .tab-btn:hover {
+            background: #2a3f6e;
+            color: white;
+            border-color: #6d8fdb;
+            transform: translateY(-2px);
+        }
+        .tab-btn.active {
+            background: linear-gradient(95deg, #3a5f9e, #28508a);
+            border-color: #aac3ff;
+            color: white;
+            box-shadow: 0 0 10px rgba(100,150,255,0.4);
+        }
+        /* контент вкладок */
+        .tab-content {
+            display: none;
+            animation: fade 0.25s ease;
+        }
+        .tab-content.active-tab {
+            display: block;
+        }
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .card {
+            background: rgba(8, 12, 24, 0.7);
+            border-radius: 28px;
+            padding: 20px 25px;
+            margin: 20px 0;
+            border: 1px solid #2d3b55;
+        }
+        .rules-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+        .rules-list li {
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="%2388aaff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>') left center no-repeat;
+            padding-left: 26px;
+            margin: 12px 0;
+            background-size: 18px;
+            line-height: 1.4;
+        }
+        .donate-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .donate-card {
+            background: #0f162ae0;
+            border-radius: 28px;
+            padding: 20px 30px;
+            width: 240px;
+            text-align: center;
+            border: 1px solid #4066aa;
+            transition: 0.2s;
+        }
+        .donate-card h3 {
+            font-size: 1.8rem;
+            color: #ffd966;
+        }
+        .donate-card p {
+            margin: 12px 0;
+            font-size: 1rem;
+        }
+        .btn-donate {
+            background: #285d9e;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: 0.2s;
+        }
+        .btn-donate:hover {
+            background: #3f78c0;
+            transform: scale(1.02);
+        }
+        .server-ip {
+            background: #00000055;
+            padding: 12px;
+            text-align: center;
+            border-radius: 50px;
+            font-family: monospace;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            margin-top: 30px;
+            border: 1px dashed #6c8fd9;
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.75rem;
+            color: #7e8aa8;
+        }
+        @media (max-width: 700px) {
+            .container { padding: 15px; }
+            .tab-btn { padding: 8px 18px; font-size: 1rem; }
+            .donate-card { width: 100%; max-width: 280px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="logo">
+        <h1>⚡ Ваш Сервер ⚡</h1>
+        <div class="tag">приключения | друзья | честная игра</div>
+    </div>
+
+    <!-- Меню кнопки перехода -->
+    <div class="tab-menu">
+        <div class="tab-btn active" data-tab="main">🏠 Главная</div>
+        <div class="tab-btn" data-tab="donate">💰 Донаты</div>
+        <div class="tab-btn" data-tab="rules">📜 Правила</div>
+    </div>
+
+    <!-- ГЛАВНАЯ СТРАНИЦА -->
+    <div id="main" class="tab-content active-tab">
+        <div class="card">
+            <h2>✨ Добро пожаловать ✨</h2>
+            <p style="margin-top: 12px;">Мы — проект, который ценит каждого игрока. Уютное комьюнити, кастомные механики и никакой токсичности.</p>
+            <p>🔹 Активный тех-админ<br>🔹 Плагины 1.16.5 – 1.21.1<br>🔹 Ивенты и розыгрыши</p>
+        </div>
+        <div class="server-ip">
+            ▶ IP-адрес: <strong>play.yourserver.ru</strong> (будет выдан позже)
+        </div>
+        <div class="card" style="margin-top: 15px;">
+            <h3>🌍 О сервере</h3>
+            <p>Свежий вайб, честная экономика, приятная сборка плагинов. Заходи и строй свой мир!</p>
+        </div>
+    </div>
+
+    <!-- ДОНАТЫ -->
+    <div id="donate" class="tab-content">
+        <div class="card">
+            <h2>💎 Поддержать проект</h2>
+            <p>Все донаты идут на улучшение хостинга и разработку новых фич. Спасибо, что ты с нами!</p>
+        </div>
+        <div class="donate-options">
+            <div class="donate-card">
+                <h3>🍃 Стартер</h3>
+                <p>✔️ Базовый набор<br>✔️ Наклейка в чате<br>✔️ /hat</p>
+                <button class="btn-donate">Купить за 150₽</button>
+            </div>
+            <div class="donate-card">
+                <h3>🔥 VIP</h3>
+                <p>✔️ Все привилегии Стартера<br>✔️ Доступ к /workbench<br>✔️ Ежедневный кейс</p>
+                <button class="btn-donate">Купить за 450₽</button>
+            </div>
+            <div class="donate-card">
+                <h3>👑 LEGEND</h3>
+                <p>✔️ Все VIP+<br>✔️ Косметический эффект<br>✔️ Приватное место в лобби</p>
+                <button class="btn-donate">Купить за 990₽</button>
+            </div>
+        </div>
+        <div class="server-ip" style="background: #00000044;">
+            💸 По вопросам доната писать <strong>zolotko</strong> в Telegram
+        </div>
+    </div>
+
+    <!-- ПРАВИЛА -->
+    <div id="rules" class="tab-content">
+        <div class="card">
+            <h2>📖 Правила сервера</h2>
+            <ul class="rules-list">
+                <li><strong>1.</strong> Уважай игроков и администрацию — без оскорблений.</li>
+                <li><strong>2.</strong> Читерство, использование багов и дюпы запрещены (бан без предупреждения).</li>
+                <li><strong>3.</strong> Не спамить, не рекламировать посторонние ресурсы.</li>
+                <li><strong>4.</strong> Гриферство на приватных территориях = кик/бан (в зависимости от тяжести).</li>
+                <li><strong>5.</strong> Строить на границах чужих участков с нарушением эстетики запрещено.</li>
+                <li><strong>6.</strong> Обход блокировок или выдача себя за другого игрока = перманентный блок.</li>
+            </ul>
+            <p style="margin-top: 20px;">❗ Нарушения фиксируются тех-админом. Все решения администрации окончательны.</p>
+        </div>
+        <div class="server-ip">
+            🗣️ Жалобы и вопросы: в Discord / Telegram @support_yourserver
+        </div>
+    </div>
+
+    <footer>
+        © 2025 | Неофициальный сайт игрового проекта. Все данные защищены.
+    </footer>
+</div>
+
+<script>
+    // скрипт переключения вкладок без перезагрузки
+    const btns = document.querySelectorAll('.tab-btn');
+    const contents = {
+        main: document.getElementById('main'),
+        donate: document.getElementById('donate'),
+        rules: document.getElementById('rules')
+    };
+
+    function switchTab(tabId) {
+        Object.keys(contents).forEach(id => {
+            contents[id].classList.remove('active-tab');
+        });
+        contents[tabId].classList.add('active-tab');
+
+        btns.forEach(btn => {
+            btn.classList.remove('active');
+            if(btn.getAttribute('data-tab') === tabId) {
+                btn.classList.add('active');
+            }
+        });
+    }
+
+    btns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const tab = btn.getAttribute('data-tab');
+            if(tab && contents[tab]) switchTab(tab);
+        });
+    });
+</script>
+</body>
+</html>
